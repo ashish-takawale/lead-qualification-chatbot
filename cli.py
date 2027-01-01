@@ -3,16 +3,16 @@
 Run: python cli.py
 """
 
-import logging
 import sys
 
 from bot.config import ConfigError
 from bot.graph import Chatbot
 from bot.llm import get_chat_model
+from bot.log import set_up_logging
 
 
 def main() -> int:
-    logging.basicConfig(filename="bot.log", level=logging.WARNING)
+    set_up_logging()
     sys.stdout.reconfigure(encoding="utf-8")
     try:
         get_chat_model()  # fail now with a clear message, not in the middle of a chat

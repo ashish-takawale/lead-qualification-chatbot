@@ -505,3 +505,14 @@ def test_conversations_are_kept_apart(chat):
     chat.understood = Understanding()
     assert ends_with(chat.bot.reply("other", "hi"), NAME)
     assert ends_with(chat.say("1.5m", budget="1.5m"), AREA)
+
+
+def test_each_reply_is_logged_without_personal_details(chat, caplog):
+    caplog.set_level("INFO", logger="bot")
+    chat.qualified_seller()
+    chat.say("07700 900123")
+    chat.say("sam@example.com")
+    assert "step=E1 qualified=yes" in caplog.text
+    assert "step=E3 qualified=yes" in caplog.text
+    for private in ("Sam", "07700", "900123", "sam@example.com", "GU1"):
+        assert private not in caplog.text

@@ -39,7 +39,7 @@ Open http://localhost:8501 if your browser does not open by itself. Press `Ctrl+
 .venv\Scripts\python cli.py
 ```
 
-The first company question takes a little longer, because the FAQ search index is created then. Qualified leads are saved in `leads.db`.
+The first company question takes a little longer, because the FAQ search index is created then. Qualified leads are saved in `leads.db`, and the log is in `bot.log`.
 
 ### Something to try
 
@@ -110,6 +110,7 @@ More diagrams, including the architecture and the trust boundaries, are in [docs
 | `bot/faq.py` | FAQ search with Chroma |
 | `bot/messages.py` | All the fixed wording |
 | `bot/leads.py` | Saves qualified leads |
+| `bot/log.py` | Sets up the log |
 | `app.py`, `cli.py` | The web page and the command line |
 
 ## Model
@@ -171,7 +172,8 @@ Testing with the real model found problems that the automated tests could not, s
 | **Conversations lost on restart** | Not handled: they are kept in memory | Store them in PostgreSQL, which LangGraph supports |
 | **Spam and high costs** | Messages are limited to 1,000 characters | Limits per visitor, bot protection and spending alerts |
 | **Out-of-date data** | The FAQ index is rebuilt when the FAQs change | A live connection to the property system. Today, the app must be restarted to load new data |
-| **Quality drops unnoticed** | The evaluation script gives a pass rate | Tracing of time, tokens and cost per message, and running the evaluation on every change |
+| **Problems are hard to investigate** | `bot.log` has one line per reply: chat, step, qualified and time taken. Errors are logged too | Central logs with alerts and log rotation, and tracing of tokens and cost per message |
+| **Quality drops unnoticed** | The evaluation script gives a pass rate | Running the evaluation on every change |
 | **Visitors unsure who they are talking to** | The page says it is an AI, and the office number is offered | Handover to a person, and accessibility testing |
 
 ## Known limitations

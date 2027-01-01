@@ -3,7 +3,9 @@
 hide contact details -> understand -> answer (if there is a side question) -> decide -> reply
 """
 
+import logging
 import re
+import time
 from typing import TypedDict
 
 from langgraph.checkpoint.memory import InMemorySaver
@@ -13,6 +15,8 @@ from bot.flow import handle_message, new_form
 from bot.llm import AIUnavailable, Understanding, answer_side_question, understand
 from bot.messages import AI_DOWN, CANNOT_LOOK_UP, GREETING, OFF_TOPIC, QUESTIONS
 from bot.parsers import hide_contact_details
+
+logger = logging.getLogger(__name__)
 
 MAX_MESSAGE_LENGTH = 1000
 HISTORY_LENGTH = 6  # enough for Gemini to understand short replies such as "no"
@@ -119,7 +123,15 @@ class Chatbot:
         return greeting
 
     def reply(self, conversation_id: str, message: str) -> str:
+        started = time.perf_counter()
         result = self.graph.invoke({"message": message}, self._settings(conversation_id))
+        logger.info(
+            "chat=%s step=%s qualified=%s time=%.1fs",
+            conversation_id[:8],
+            result["form"]["step"],
+            "yes" if result["form"]["qualified"] else "no",
+            time.perf_counter() - started,
+        )
         return result["reply"]
 
     def form(self, conversation_id: str) -> dict:

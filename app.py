@@ -11,6 +11,7 @@ import streamlit as st
 from bot.config import ConfigError
 from bot.graph import MAX_MESSAGE_LENGTH, Chatbot
 from bot.llm import get_chat_model
+from bot.log import set_up_logging
 from bot.messages import AI_DOWN
 
 logger = logging.getLogger(__name__)
@@ -34,11 +35,13 @@ def get_reply(bot: Chatbot, message: str) -> str:
         return bot.reply(st.session_state.conversation_id, message)
     except Exception as error:
         # Visitors should never see a technical error. Only the type is logged, for privacy.
-        logger.error("Reply failed: %s", type(error).__name__)
+        chat = st.session_state.conversation_id[:8]
+        logger.error("chat=%s reply failed: %s", chat, type(error).__name__)
         return AI_DOWN
 
 
 st.set_page_config(page_title="Ashcombe & Rowe Estates", page_icon="🏡")
+set_up_logging()
 
 try:
     bot = get_bot()
