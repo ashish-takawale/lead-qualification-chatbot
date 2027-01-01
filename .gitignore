@@ -1,0 +1,17 @@
+# Secrets
+.env
+
+# Leads contain personal details
+*.db
+bot.log
+
+# FAQ search index, rebuilt from data/faq.csv
+chroma_db/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Assignment brief, marked Confidential
+*.pdf
