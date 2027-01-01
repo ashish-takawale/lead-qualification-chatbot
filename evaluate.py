@@ -3,6 +3,7 @@
 Run everything:    python evaluate.py
 Run some lanes:    python evaluate.py A D
 On a paid plan:    python evaluate.py --per-minute 300
+Save the chats:    python evaluate.py --save transcripts
 
 It needs a key in .env. All visitors are made up, and their leads go to a temporary
 database, not leads.db. The full run takes about four minutes, because the free tier
@@ -17,6 +18,7 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from langchain_core.callbacks import get_usage_metadata_callback
 from langchain_core.rate_limiters import InMemoryRateLimiter
@@ -240,11 +242,30 @@ def print_report(results: list[Result]) -> None:
           f"${cost:.3f}, or ${cost / len(results):.4f} a chat.")
 
 
+def save_transcripts(results: list[Result], folder: Path) -> None:
+    """Write one Markdown file per lane."""
+    folder.mkdir(exist_ok=True)
+    for lane in dict.fromkeys(r.visitor.lane for r in results):
+        title = "Other situations" if lane == "Other" else f"Lane {lane}"
+        text = [f"# {title}", "Real chats with Gemini, saved by `evaluate.py`. All visitors are made up."]
+        for r in results:
+            if r.visitor.lane != lane:
+                continue
+            outcome = "not tested" if r.ai_down else "failed" if r.problems else "passed"
+            text.append(f"## {r.visitor.name}: {r.visitor.goal} ({outcome})")
+            for line in r.transcript:
+                speaker, _, words = line.partition(": ")
+                text.append(f"**{speaker}:** {words}")
+        name = title.lower().replace(" ", "_")
+        (folder / f"{name}.md").write_text("\n\n".join(text) + "\n", encoding="utf-8")
+
+
 def main() -> int:
     lanes = list(dict.fromkeys(v.lane for v in VISITORS))
     parser = argparse.ArgumentParser(description="Score the bot with scripted visitors.")
     parser.add_argument("lanes", nargs="*", metavar="lane", help=f"any of: {', '.join(lanes)}")
     parser.add_argument("--per-minute", type=int, default=14, help="Gemini requests a minute")
+    parser.add_argument("--save", type=Path, metavar="FOLDER", help="save the chats here")
     args = parser.parse_args()
     if unknown := set(args.lanes) - set(lanes):
         parser.error(f"unknown lane: {', '.join(unknown)}")
@@ -270,6 +291,8 @@ def main() -> int:
         finally:
             leads.get_engine().dispose()  # close the file so that it can be deleted
     print_report(results)
+    if args.save:
+        save_transcripts(results, args.save)
     return 0 if all(not r.problems and not r.ai_down for r in results) else 1
 
 

@@ -113,6 +113,21 @@ def test_name_is_asked_only_once(chat):
     assert NAME not in reply and "buy or sell" in reply
 
 
+def test_name_is_used_from_then_on(chat):
+    assert "Sam" in chat.qualified_seller()
+    chat.say("07700 900123")
+    assert "Sam" in chat.say("sam@example.com")
+    chat.say("yes", wants_more_help=True)
+    assert "Sam" in chat.say("Rosemount House", property_name="Rosemount House")
+
+
+def test_no_name_still_reads_well(chat):
+    chat.say("hello", intent="sell")
+    chat.say("I'd rather not say")
+    reply = chat.say("GU1 3YD", postcode="GU1 3YD")
+    assert reply.startswith("Good news!") and "None" not in reply
+
+
 def test_details_given_early_are_not_asked_again(chat):
     reply = chat.say("I'm Sam, I want a new-build for 1.5m",
                      name="Sam", intent="buy", home_type="new_build", budget="1.5m")

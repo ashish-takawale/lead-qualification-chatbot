@@ -1,6 +1,6 @@
 # Design diagrams
 
-These show the planned design. The conversation flow itself (lanes A-E) is in the supplied `flowchart.png`, which is the source of truth, so it is not redrawn here.
+These show how the chatbot is built. The conversation flow itself (lanes A-E) is in the supplied `flowchart.png`, which is the source of truth, so it is not redrawn here.
 
 **The main idea:** Gemini understands what people say. Python makes the decisions.
 

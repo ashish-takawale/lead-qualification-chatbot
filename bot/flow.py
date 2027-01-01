@@ -278,7 +278,7 @@ def _show_matches(form: dict, check) -> list[str]:
         return _close(form, CLOSINGS[check.closing])
     form["qualified"] = True
     homes = "\n".join(f"- {p.name}: {_bedrooms(p)}, £{p.price:,}" for p in check.matches)
-    return [f"Good news! These homes are available at {form['postcode']}:\n{homes}", *_lane_e(form)]
+    return [f"{_to_visitor(form, 'Good news')}! These homes are available at {form['postcode']}:\n{homes}", *_lane_e(form)]
 
 
 def _lane_c(form: dict) -> list[str]:
@@ -317,7 +317,7 @@ def _lane_c(form: dict) -> list[str]:
     form["property_id"] = chosen.property_id  # C4
     form["qualified"] = True
     details = (
-        f"{chosen.address} is available. It's a {chosen.property_type.lower()} "
+        f"{_to_visitor(form, 'Good news')}! {chosen.address} is available. It's a {chosen.property_type.lower()} "
         f"with {_bedrooms(chosen)}, priced at £{chosen.price:,}."
     )
     return [details, *_lane_e(form)]
@@ -340,7 +340,7 @@ def _lane_d(form: dict) -> list[str]:
     if not check.qualified:
         return _close(form, CLOSINGS[check.closing])
     form["qualified"] = True
-    return [f"Good news! We can help you sell your home at {form['postcode']}.", *_lane_e(form)]
+    return [f"{_to_visitor(form, 'Good news')}! We can help you sell your home at {form['postcode']}.", *_lane_e(form)]
 
 
 def _lane_e(form: dict) -> list[str]:
@@ -354,7 +354,7 @@ def _lane_e(form: dict) -> list[str]:
     except leads.LeadNotSaved:
         return _ask(form, "E3", NOT_SAVED)  # saving is tried again on the next message
     form["stage"] = "more_help"
-    return _ask(form, "E3", CALL_BACK)
+    return _ask(form, "E3", f"{_to_visitor(form, 'Thank you')}. {CALL_BACK}")
 
 
 def _lead(form: dict) -> dict:
@@ -372,6 +372,11 @@ def _lead(form: dict) -> dict:
         "phone": form["phone"],
         "email": form["email"],
     }
+
+
+def _to_visitor(form: dict, phrase: str) -> str:
+    """'Good news' -> 'Good news, Sam', if we know the name."""
+    return f"{phrase}, {form['name']}" if form["name"] else phrase
 
 
 def _bedrooms(p: Property) -> str:

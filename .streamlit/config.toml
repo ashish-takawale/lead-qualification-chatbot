@@ -1,0 +1,15 @@
+[client]
+# Visitors should never see technical errors or developer menus.
+showErrorDetails = "none"
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#1F4E8C"
+
+[server]
+# Only this computer can open the page. Change this when deploying.
+address = "localhost"
+showEmailPrompt = false

@@ -15,3 +15,6 @@ __pycache__/
 
 # Assignment brief, marked Confidential
 *.pdf
+
+# Local editor settings
+.claude/
