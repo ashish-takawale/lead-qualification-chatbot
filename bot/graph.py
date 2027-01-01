@@ -122,6 +122,10 @@ class Chatbot:
         result = self.graph.invoke({"message": message}, self._settings(conversation_id))
         return result["reply"]
 
+    def form(self, conversation_id: str) -> dict:
+        """What the bot knows about the visitor. Used for evaluation."""
+        return self.graph.get_state(self._settings(conversation_id)).values["form"]
+
     @staticmethod
     def _settings(conversation_id: str) -> dict:
         return {"configurable": {"thread_id": conversation_id}}

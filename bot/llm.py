@@ -83,6 +83,9 @@ class Understanding(BaseModel):
         description="A question about the agency, its services, or a property, "
         "rewritten so that it makes sense on its own",
     )
+    property_asked_about: str | None = Field(
+        None, description="Name or address of the particular property in side_question, if any"
+    )
     off_topic: bool = Field(
         False, description="True if they ask for something unrelated to this estate agency"
     )
@@ -103,7 +106,6 @@ Rules:
   a home has a garden. A message can contain both an answer and a side_question.
 - A property they only ask about goes in side_question. Fill in property_name only if they
   want to buy it, or are replying to a question about which property they mean.
-  Exception: in reply to "How may I help you?", always fill in property_name as well.
 - If the bot listed properties and they choose one, such as "the second one", write the
   full address from the list in property_name.
 - [PHONE] and [EMAIL] stand for contact details that were removed. Ignore them.

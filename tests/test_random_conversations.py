@@ -19,6 +19,7 @@ CHOICES = {
     "has_specific_property": [True, False],
     "property_name": ["Rosemount House", "The Old Rectory", "Aldermoor Place", "apartment 5",
                       "Apartment 5, Aldermoor Place", "apartment", "Hogwarts"],
+    "property_asked_about": ["Rosemount House", "Apartment 5, Aldermoor Place"],
     "budget": ["800k", "1m", "1.5m", "5m", "lots"],
     "postcode": ["SW3 3RB", "SW3 5WU", "GU5 5EG", "GU1 9QZ", "GU1 3YD", "KT10 3TQ", "GU5"],
     "wants_more_help": [True, False],

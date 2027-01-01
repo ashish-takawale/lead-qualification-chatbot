@@ -83,7 +83,13 @@ def update_form(form: dict, said: Understanding, phone: str | None, email: str |
     budget = parse_budget(said.budget or "")
     postcode = parse_postcode(said.postcode or "")
     selling = said.intent == "sell" or (form["intent"] == "sell" and said.intent is None)
-    property_name = None if selling else said.property_name
+    property_name = said.property_name
+    if form["step"] == "HOME" and not property_name:
+        # Asking about a property in the first message goes straight to lane C.
+        # Later on, it is just a side question.
+        property_name = said.property_asked_about
+    if selling:
+        property_name = None
 
     _update_name(form, said)
 

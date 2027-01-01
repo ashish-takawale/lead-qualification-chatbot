@@ -212,6 +212,20 @@ def test_lane_c_property_named_in_first_message(chat):
     assert "£3,345,000" in reply and ends_with(reply, PHONE)
 
 
+def test_lane_c_question_about_a_property_in_first_message(chat):
+    chat.say("Is Rosemount House available?", side_question="Is Rosemount House available?",
+             property_asked_about="Rosemount House")
+    assert ends_with(chat.say("sam", name="sam"), PHONE)
+
+
+def test_later_question_about_a_property_does_not_change_lane(chat):
+    chat.buyer("new_build")
+    reply = chat.say("Is Rosemount House available?",
+                     side_question="Is Rosemount House available?",
+                     property_asked_about="Rosemount House")
+    assert ends_with(reply, BUDGET)
+
+
 def test_lane_c_several_matches(chat):
     specific(chat)
     reply = chat.say("the old rectory", property_name="the old rectory")
